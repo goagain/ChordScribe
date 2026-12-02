@@ -30,7 +30,7 @@ flowchart LR
     OT[OTel collector<br/>tail sampling] --> J[Jaeger]
   end
   subgraph Desktop["Desktop (RTX 5080)"]
-    G[GPU worker<br/>queue: gpu<br/>Demucs · CREPE]
+    G[GPU worker<br/>queue: gpu<br/>Demucs separation]
   end
   UI -->|upload / poll / review| API
   API -->|enqueue run_job| R --> W
@@ -66,13 +66,13 @@ tracing: [docs/OBSERVABILITY.md](docs/OBSERVABILITY.md) · deployment: [deploy/R
 
 ## Eval results
 
-There are 11 gold items: 8 synthetic songs, 2 MuseScore renders of *Ode to Joy* and a
-MuseScore render of 美丽的神话. Metrics cover the first 90 s, as item-level macro means with
+There are 11 gold items: 8 synthetic songs, *Ode to Joy* rendered twice (built-in synth and
+MuseScore) and a MuseScore render of 美丽的神话. Metrics cover the first 90 s, as item-level macro means with
 95% bootstrap CIs.
 
 | Run | chord root | chord majmin | majmin + inv | key (weighted) | beat F | melody onset F1 |
 |---|---|---|---|---|---|---|
-| Full pipeline (Demucs melody, CREPE) | 0.891 [0.80, 0.98] | 0.890 [0.80, 0.98] | 0.863 [0.75, 0.95] | 0.846 [0.67, 1.00] | 0.903 | 0.022 |
+| Default pipeline (Demucs + pYIN melody) | 0.891 [0.80, 0.98] | 0.890 [0.80, 0.98] | 0.863 [0.75, 0.95] | 0.846 [0.67, 1.00] | 0.903 | 0.022 |
 | CI config (no torch, pYIN) | 0.891 | 0.890 | 0.863 | 0.846 | 0.903 | 0.005 |
 | CI config + review agent (heuristic-v2) | 0.888 | 0.887 | 0.860 | **0.891** | 0.903 | 0.005 |
 
@@ -82,6 +82,15 @@ These are hard cases, and the evals surfaced them:
 |---|---|---|---|---|
 | 美丽的神话, MuseScore render (gold) | 0.639 → 0.604 with agent | 0.50 → **1.00** with agent | 0.657 | the agent fixes the key but its two chord edits are wrong |
 | 美丽的神话, official MV (silver, local only) | 0.625 | ambiguous label | 0.56 | real vocals and a band; fan score aligned with DTW |
+
+### Known limitations
+
+* **Melody is the weak part, and not usable as a transcription yet.** Onset F1 is 0.022 with
+  Demucs + pYIN on the gold items, 0.005 without separation, and 0.13 on the official MV. Treat
+  the melody line in the score as a placeholder. The chords, key and beats are the useful output.
+* **Fast songs are tracked at half tempo** (F-3), which also drags their chord scores down.
+* **The review agent's numbers come from the rule-based provider.** The Claude provider is
+  implemented, but has not been benchmarked against the live API yet.
 
 What the evals changed:
 * Running chords on the Demucs stems *hurt* them: on the gold render, chord majmin was 0.412
@@ -148,6 +157,12 @@ http://localhost:16686), then add `--trace otlp`, or set `CHORDSCRIBE_TRACING=ot
 **Home-lab deployment** (NAS + RTX 5080 GPU worker over LAN, CPU fallback):
 [deploy/README.md](deploy/README.md). **Hugging Face Spaces and GPU hosting:**
 [deploy/spaces/README.md](deploy/spaces/README.md).
+
+## License
+
+Code is [MIT](LICENSE). The license does not cover the underlying compositions: the chord and
+beat annotations for 美丽的神话 describe a copyrighted song and are included for evaluation only.
+Optional dependencies keep their own licenses (madmom's pretrained models are non-commercial).
 
 ## Copyright
 
