@@ -1,0 +1,27 @@
+# Keep the build context small and free of media/secrets.
+.git
+.venv
+.cache
+out
+**/__pycache__
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+dashboard/node_modules
+dashboard/dist
+data/audio
+data/scores
+data/evals/history.sqlite
+**/*.local.*
+**/.env
+*.wav
+*.mp3
+*.mp4
+*.flac
+*.ogg
+*.m4a
+*.mkv
+*.webm
+*.mov
+*.npy
+.claude

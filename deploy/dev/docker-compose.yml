@@ -1,0 +1,30 @@
+# Local tracing stack for development (ADR-041/045): OTel Collector + Jaeger on localhost.
+#
+#   docker compose -f deploy/dev/docker-compose.yml up -d
+#   uv run chordscribe --trace otlp run song.wav --out out/song
+#   open http://localhost:16686  (service "chordscribe")
+#
+# Same collector config as the NAS, but keeping 100% of traces (dev wants everything).
+name: chordscribe-dev
+
+services:
+  jaeger:
+    image: jaegertracing/all-in-one:1.62.0
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    ports:
+      - "127.0.0.1:16686:16686"   # UI and query API
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.111.0
+    command: ["--config=/etc/otelcol/config.yaml"]
+    environment:
+      TRACE_SAMPLE_PERCENT: ${TRACE_SAMPLE_PERCENT:-100}
+      TRACE_DECISION_WAIT: 10s
+    volumes:
+      - ../otel/collector.yaml:/etc/otelcol/config.yaml:ro
+    ports:
+      - "127.0.0.1:4318:4318"     # OTLP/HTTP from the app
+      - "127.0.0.1:4317:4317"
+      - "127.0.0.1:13133:13133"   # health check
+    depends_on: [jaeger]

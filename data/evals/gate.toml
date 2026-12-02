@@ -1,0 +1,8 @@
+# Release-gate policy (ADR-029). Changing this file is a reviewable decision.
+[gate]
+metrics = ["chord_root", "chord_majmin", "chord_majmin_inv", "key_weighted", "beat_f", "melody_onset_f1"]
+min_effect = 0.02     # smallest absolute change we act on
+hard_drop = 0.05      # a mean drop larger than this fails even if not significant
+alpha = 0.05          # 95% paired bootstrap intervals
+n_boot = 2000
+label_quality = ["gold"]

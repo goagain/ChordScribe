@@ -1,0 +1,68 @@
+# Tests + eval release gate on every PR (ADR-029).
+# CI has no copyrighted audio: it evaluates the *portable* items (synthetic suite + scores
+# committed in data/examples), regenerating their audio from recipes, with the CPU-only
+# config in data/evals/ci.toml — the same config the committed baseline was produced with.
+name: eval-gate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+          enable-cache: true
+
+      - name: Install (core + dev; no torch/madmom extras)
+        run: uv sync --frozen
+
+      - name: Lint and type-check
+        run: |
+          uv run ruff check chordscribe tests
+          uv run mypy chordscribe
+
+      - name: Unit tests
+        run: uv run pytest -m "not slow" -q
+
+      - name: Eval gate vs committed baseline
+        run: >
+          uv run chordscribe eval --portable --config data/evals/ci.toml
+          --name "ci-${{ github.event.pull_request.number || github.sha }}" --gate
+
+      - name: Upload eval report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-report
+          path: out/evals/
+
+  dashboard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: dashboard
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: dashboard/package-lock.json
+      - run: npm ci
+      - name: Lint, type-check + build, unit tests
+        run: |
+          npm run lint
+          npm run build
+          npm test

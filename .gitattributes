@@ -1,0 +1,7 @@
+# LF everywhere: cache keys and eval hashes depend on file bytes.
+* text=auto eol=lf
+*.mid binary
+*.png binary
+*.gif binary
+*.pdf binary
+*.mxl binary

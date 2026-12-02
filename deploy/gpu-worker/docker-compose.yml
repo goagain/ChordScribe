@@ -1,0 +1,46 @@
+# ChordScribe — GPU worker on the RTX 5080 desktop (Docker Desktop + WSL2 + NVIDIA driver).
+# Consumes ONLY the `gpu` queue on the NAS Redis. See docs/DECISIONS.md ADR-013..016.
+#
+#   cp .env.example .env
+#   docker compose up -d --build
+#
+# Storage: the NAS SMB share is mounted *inside* the container at /data (cifs volume), so
+# paths match the NAS containers exactly and no Windows drive letters are involved.
+name: chordscribe-gpu
+
+services:
+  gpu-worker:
+    build: { context: ../.., dockerfile: Dockerfile, target: gpu }   # CUDA 12.8 torch (sm_120)
+    restart: unless-stopped
+    command: ["python", "-m", "chordscribe.api.worker", "--queues", "gpu", "--name", "gpu-${WORKER_NAME:-desktop}"]
+    environment:
+      REDIS_URL: redis://chordscribe:${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}@${NAS_LAN_IP:?set NAS_LAN_IP in .env}:6379/0
+      CHORDSCRIBE_STORAGE_ROOT: /data
+      CHORDSCRIBE_CACHE_DIR: /data/cache
+      CHORDSCRIBE_DEVICE: cuda
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://${NAS_LAN_IP}:4318
+      CHORDSCRIBE_TRACING: otlp
+      OTEL_SERVICE_NAME: chordscribe-gpu-worker
+      # Set to 1 after the first run has filled model-cache: avoids a Hugging Face Hub
+      # request on every model load (measured 60-86 s stalls when rate-limited; ADR-006).
+      HF_HUB_OFFLINE: ${HF_HUB_OFFLINE:-0}
+    volumes:
+      - nas-data:/data
+      - model-cache:/models               # Demucs/CREPE weights (XDG_CACHE_HOME) across restarts
+    healthcheck: { disable: true }        # no HTTP in a worker
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+volumes:
+  nas-data:
+    driver: local
+    driver_opts:
+      type: cifs
+      device: "//${NAS_LAN_IP}/chordscribe"
+      o: "username=${SMB_USER:?set SMB_USER in .env},password=${SMB_PASSWORD:?set SMB_PASSWORD in .env},vers=3.0,uid=1000,gid=1000,file_mode=0664,dir_mode=0775"
+  model-cache:

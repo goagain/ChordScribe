@@ -1,0 +1,27 @@
+# Ablation arm "heuristic" (ADR-038): data/evals/ci.toml + the review loop driven by the
+# rule-based provider. Same pipeline otherwise, so eval-compare isolates the review.
+device = "cpu"
+
+[separate]
+backend = "passthrough"
+
+[rhythm]
+backend = "librosa"
+
+[chords]
+backend = "template_hmm"
+vocabulary = "majmin"
+
+[melody]
+backend = "pyin"
+
+[score]
+pdf = false
+
+# Ablation arm (ADR-038): the CI pipeline + review loop with the rule-based provider.
+[agent]
+enabled = true
+routing = "cheap"
+
+[agent.llm]
+provider = "heuristic"

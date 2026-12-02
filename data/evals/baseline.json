@@ -1,0 +1,1093 @@
+{
+  "run_id": "20261202T010449-42d77a",
+  "name": "baseline-v3-config-schema",
+  "created_at": "2026-12-02T01:04:49.866818Z",
+  "git_sha": null,
+  "git_dirty": true,
+  "config_hash": "7d6b4ad3495a31c2",
+  "config": {
+    "device": "cpu",
+    "extract": {
+      "sample_rate": 44100,
+      "max_duration_s": 90.0,
+      "start_s": 0.0,
+      "audio_stream": null
+    },
+    "separate": {
+      "backend": "passthrough",
+      "model": "htdemucs",
+      "shifts": 1
+    },
+    "rhythm": {
+      "backend": "librosa",
+      "meters": [
+        3,
+        4
+      ]
+    },
+    "key": {
+      "hpss": true
+    },
+    "chords": {
+      "backend": "template_hmm",
+      "vocabulary": "majmin",
+      "source": "mixture",
+      "self_transition": 0.85,
+      "temperature": 0.06,
+      "detect_inversions": true,
+      "hpss": true,
+      "top_k": 3
+    },
+    "melody": {
+      "backend": "pyin",
+      "source": "auto",
+      "fmin_hz": 80.0,
+      "fmax_hz": 1050.0,
+      "min_note_s": 0.08,
+      "voicing_threshold": 0.5
+    },
+    "quantize": {
+      "subdivision": 4,
+      "fill_gaps_beats": 0.5
+    },
+    "score": {
+      "instrument": "concert",
+      "pdf": false
+    },
+    "agent": {
+      "enabled": false,
+      "routing": "cascade",
+      "escalate_below": 0.7,
+      "review_threshold": 0.6,
+      "alternative_margin": 0.1,
+      "long_no_chord_s": 3.0,
+      "max_segments": 24,
+      "review_key": true,
+      "max_steps": 8,
+      "explain": false,
+      "explain_language": "en",
+      "llm": {
+        "provider": "anthropic",
+        "replay_dir": null,
+        "cheap": {
+          "models": [
+            "claude-haiku-5-5",
+            "claude-sonnet-5-5"
+          ],
+          "effort": "medium",
+          "max_tokens": 16000
+        },
+        "strong": {
+          "models": [
+            "claude-opus-5-5",
+            "claude-sonnet-5-5"
+          ],
+          "effort": "high",
+          "max_tokens": 16000
+        },
+        "max_retries": 4,
+        "backoff_base_s": 1.0,
+        "backoff_max_s": 30.0,
+        "timeout_s": 120.0,
+        "requests_per_minute": 50.0,
+        "input_tokens_per_minute": 200000.0,
+        "server_side_fallback": true
+      }
+    }
+  },
+  "dataset_hash": "16d6d64fe5c5fe80",
+  "portable": true,
+  "max_duration_s": 90.0,
+  "items": [
+    {
+      "id": "meili_de_shenhua_musescore",
+      "tags": {
+        "difficulty": "synthetic",
+        "genre": "pop",
+        "label_quality": "gold",
+        "license": "copyrighted"
+      },
+      "metrics": {},
+      "skipped": "not portable (no audio recipe)",
+      "regenerated": false,
+      "window_s": null,
+      "runtime_s": null,
+      "stage_cache_hits": 0,
+      "extra": {}
+    },
+    {
+      "id": "meili_de_shenhua_sunnan_hanhong",
+      "tags": {
+        "difficulty": "full_mix",
+        "genre": "pop",
+        "label_quality": "silver",
+        "license": "copyrighted"
+      },
+      "metrics": {},
+      "skipped": "not portable (no audio recipe)",
+      "regenerated": false,
+      "window_s": null,
+      "runtime_s": null,
+      "stage_cache_hits": 0,
+      "extra": {}
+    },
+    {
+      "id": "ode_to_joy_musescore",
+      "tags": {
+        "difficulty": "synthetic",
+        "genre": "classical",
+        "label_quality": "gold",
+        "license": "public-domain"
+      },
+      "metrics": {
+        "chord_root": 0.9459,
+        "chord_majmin": 0.9459,
+        "chord_majmin_inv": 0.9459,
+        "chord_sevenths": 0.9459,
+        "chord_sevenths_inv": 0.9459,
+        "chord_segmentation": 0.9459,
+        "key_weighted": 1.0,
+        "key_exact": 1.0,
+        "beat_f": 0.9778,
+        "downbeat_f": 0.0,
+        "melody_onset_f1": 0.0,
+        "melody_onset_offset_f1": 0.0
+      },
+      "skipped": null,
+      "regenerated": true,
+      "window_s": 22.199,
+      "runtime_s": 0.02,
+      "stage_cache_hits": 9,
+      "extra": {}
+    },
+    {
+      "id": "ode_to_joy_synth",
+      "tags": {
+        "difficulty": "synthetic",
+        "genre": "classical",
+        "label_quality": "gold",
+        "license": "public-domain"
+      },
+      "metrics": {
+        "chord_root": 0.958,
+        "chord_majmin": 0.958,
+        "chord_majmin_inv": 0.958,
+        "chord_sevenths": 0.958,
+        "chord_sevenths_inv": 0.958,
+        "chord_segmentation": 0.958,
+        "key_weighted": 1.0,
+        "key_exact": 1.0,
+        "beat_f": 1.0,
+        "downbeat_f": 1.0,
+        "melody_onset_f1": 0.0426,
+        "melody_onset_offset_f1": 0.0426
+      },
+      "skipped": null,
+      "regenerated": true,
+      "window_s": 20.2,
+      "runtime_s": 0.01,
+      "stage_cache_hits": 9,
+      "extra": {}
+    },
+    {
+      "id": "synth_ballad_eb_70",
+      "tags": {
+        "difficulty": "synthetic",
+        "genre": "ballad",
+        "label_quality": "gold",
+        "license": "original"
+      },
+      "metrics": {
+        "chord_root": 0.9875,
+        "chord_majmin": 0.9875,
+        "chord_majmin_inv": 0.8625,
+        "chord_sevenths": 0.9875,
+        "chord_sevenths_inv": 0.8625,
+        "chord_segmentation": 0.8636,
+        "key_weighted": 1.0,
+        "key_exact": 1.0,
+        "beat_f": 1.0,
+        "downbeat_f": 1.0,
+        "melody_onset_f1": 0.0,
+        "melody_onset_offset_f1": 0.0
+      },
+      "skipped": null,
+      "regenerated": true,
+      "window_s": 28.429,
+      "runtime_s": 0.01,
+      "stage_cache_hits": 9,
+      "extra": {}
+    },
+    {
+      "id": "synth_fast_e_150",
+      "tags": {
+        "difficulty": "synthetic",
+        "genre": "rock",
+        "label_quality": "gold",
+        "license": "original"
+      },
+      "metrics": {
+        "chord_root": 0.6104,
+        "chord_majmin": 0.6104,
+        "chord_majmin_inv": 0.5467,
+        "chord_sevenths": 0.6104,
+        "chord_sevenths_inv": 0.5467,
+        "chord_segmentation": 0.6492,
+        "key_weighted": 1.0,
+        "key_exact": 1.0,
+        "beat_f": 0.6792,
+        "downbeat_f": 0.0,
+        "melody_onset_f1": 0.0,
+        "melody_onset_offset_f1": 0.0
+      },
+      "skipped": null,
+      "regenerated": true,
+      "window_s": 20.2,
+      "runtime_s": 0.01,
+      "stage_cache_hits": 9,
+      "extra": {}
+    },
+    {
+      "id": "synth_jazz_f_110",
+      "tags": {
+        "difficulty": "synthetic",
+        "genre": "jazz",
+        "label_quality": "gold",
+        "license": "original"
+      },
+      "metrics": {
+        "chord_root": 0.9866,
+        "chord_majmin": 0.9866,
+        "chord_majmin_inv": 0.9866,
+        "chord_sevenths": 0.0,
+        "chord_sevenths_inv": 0.0,
+        "chord_segmentation": 0.9866,
+        "key_weighted": 0.5,
+        "key_exact": 0.0,
+        "beat_f": 1.0,
+        "downbeat_f": 1.0,
+        "melody_onset_f1": 0.0,
+        "melody_onset_offset_f1": 0.0
+      },
+      "skipped": null,
+      "regenerated": true,
+      "window_s": 18.455,
+      "runtime_s": 0.01,
+      "stage_cache_hits": 9,
+      "extra": {}
+    },
+    {
+      "id": "synth_minor_a_90",
+      "tags": {
+        "difficulty": "synthetic",
+        "genre": "pop",
+        "label_quality": "gold",
+        "license": "original"
+      },
+      "metrics": {
+        "chord_root": 0.9887,
+        "chord_majmin": 0.9887,
+        "chord_majmin_inv": 0.9887,
+        "chord_sevenths": 0.9887,
+        "chord_sevenths_inv": 0.9887,
+        "chord_segmentation": 0.9887,
+        "key_weighted": 0.3,
+        "key_exact": 0.0,
+        "beat_f": 1.0,
+        "downbeat_f": 1.0,
+        "melody_onset_f1": 0.0,
+        "melody_onset_offset_f1": 0.0
+      },
+      "skipped": null,
+      "regenerated": true,
+      "window_s": 22.333,
+      "runtime_s": 0.01,
+      "stage_cache_hits": 9,
+      "extra": {}
+    },
+    {
+      "id": "synth_nodrums_bb_96",
+      "tags": {
+        "difficulty": "synthetic",
+        "genre": "pop",
+        "label_quality": "gold",
+        "license": "original"
+      },
+      "metrics": {
+        "chord_root": 0.988,
+        "chord_majmin": 0.988,
+        "chord_majmin_inv": 0.988,
+        "chord_sevenths": 0.988,
+        "chord_sevenths_inv": 0.988,
+        "chord_segmentation": 0.988,
+        "key_weighted": 1.0,
+        "key_exact": 1.0,
+        "beat_f": 0.9565,
+        "downbeat_f": 1.0,
+        "melody_onset_f1": 0.0,
+        "melody_onset_offset_f1": 0.0
+      },
+      "skipped": null,
+      "regenerated": true,
+      "window_s": 21.0,
+      "runtime_s": 0.01,
+      "stage_cache_hits": 9,
+      "extra": {}
+    },
+    {
+      "id": "synth_pop_c_100",
+      "tags": {
+        "difficulty": "synthetic",
+        "genre": "pop",
+        "label_quality": "gold",
+        "license": "original"
+      },
+      "metrics": {
+        "chord_root": 0.9892,
+        "chord_majmin": 0.9892,
+        "chord_majmin_inv": 0.9892,
+        "chord_sevenths": 0.9892,
+        "chord_sevenths_inv": 0.9892,
+        "chord_segmentation": 0.9892,
+        "key_weighted": 1.0,
+        "key_exact": 1.0,
+        "beat_f": 1.0,
+        "downbeat_f": 1.0,
+        "melody_onset_f1": 0.0,
+        "melody_onset_offset_f1": 0.0
+      },
+      "skipped": null,
+      "regenerated": true,
+      "window_s": 20.2,
+      "runtime_s": 0.01,
+      "stage_cache_hits": 9,
+      "extra": {}
+    },
+    {
+      "id": "synth_pop_g_120",
+      "tags": {
+        "difficulty": "synthetic",
+        "genre": "pop",
+        "label_quality": "gold",
+        "license": "original"
+      },
+      "metrics": {
+        "chord_root": 0.7231,
+        "chord_majmin": 0.7231,
+        "chord_majmin_inv": 0.7231,
+        "chord_sevenths": 0.7231,
+        "chord_sevenths_inv": 0.7231,
+        "chord_segmentation": 0.7231,
+        "key_weighted": 1.0,
+        "key_exact": 1.0,
+        "beat_f": 0.6667,
+        "downbeat_f": 0.0,
+        "melody_onset_f1": 0.0,
+        "melody_onset_offset_f1": 0.0
+      },
+      "skipped": null,
+      "regenerated": true,
+      "window_s": 17.0,
+      "runtime_s": 0.01,
+      "stage_cache_hits": 9,
+      "extra": {}
+    },
+    {
+      "id": "synth_waltz_d_140",
+      "tags": {
+        "difficulty": "synthetic",
+        "genre": "waltz",
+        "label_quality": "gold",
+        "license": "original"
+      },
+      "metrics": {
+        "chord_root": 0.9782,
+        "chord_majmin": 0.9782,
+        "chord_majmin_inv": 0.9782,
+        "chord_sevenths": 0.9782,
+        "chord_sevenths_inv": 0.9782,
+        "chord_segmentation": 0.9782,
+        "key_weighted": 1.0,
+        "key_exact": 1.0,
+        "beat_f": 1.0,
+        "downbeat_f": 1.0,
+        "melody_onset_f1": 0.0,
+        "melody_onset_offset_f1": 0.0
+      },
+      "skipped": null,
+      "regenerated": true,
+      "window_s": 16.429,
+      "runtime_s": 0.01,
+      "stage_cache_hits": 9,
+      "extra": {}
+    }
+  ],
+  "summary": {
+    "all": {
+      "chord_root": {
+        "mean": 0.9156,
+        "lo": 0.826,
+        "hi": 0.9816,
+        "n": 10
+      },
+      "chord_majmin": {
+        "mean": 0.9156,
+        "lo": 0.826,
+        "hi": 0.9816,
+        "n": 10
+      },
+      "chord_majmin_inv": {
+        "mean": 0.8967,
+        "lo": 0.8001,
+        "hi": 0.9709,
+        "n": 10
+      },
+      "chord_sevenths": {
+        "mean": 0.8169,
+        "lo": 0.6119,
+        "hi": 0.9639,
+        "n": 10
+      },
+      "chord_sevenths_inv": {
+        "mean": 0.798,
+        "lo": 0.5929,
+        "hi": 0.95,
+        "n": 10
+      },
+      "chord_segmentation": {
+        "mean": 0.907,
+        "lo": 0.8299,
+        "hi": 0.971,
+        "n": 10
+      },
+      "key_weighted": {
+        "mean": 0.88,
+        "lo": 0.71,
+        "hi": 1.0,
+        "n": 10
+      },
+      "key_exact": {
+        "mean": 0.8,
+        "lo": 0.5,
+        "hi": 1.0,
+        "n": 10
+      },
+      "beat_f": {
+        "mean": 0.928,
+        "lo": 0.8349,
+        "hi": 0.9956,
+        "n": 10
+      },
+      "downbeat_f": {
+        "mean": 0.7,
+        "lo": 0.4,
+        "hi": 1.0,
+        "n": 10
+      },
+      "melody_onset_f1": {
+        "mean": 0.0043,
+        "lo": 0.0,
+        "hi": 0.0128,
+        "n": 10
+      },
+      "melody_onset_offset_f1": {
+        "mean": 0.0043,
+        "lo": 0.0,
+        "hi": 0.0128,
+        "n": 10
+      }
+    },
+    "difficulty=synthetic": {
+      "chord_root": {
+        "mean": 0.9156,
+        "lo": 0.826,
+        "hi": 0.9816,
+        "n": 10
+      },
+      "chord_majmin": {
+        "mean": 0.9156,
+        "lo": 0.826,
+        "hi": 0.9816,
+        "n": 10
+      },
+      "chord_majmin_inv": {
+        "mean": 0.8967,
+        "lo": 0.8001,
+        "hi": 0.9709,
+        "n": 10
+      },
+      "chord_sevenths": {
+        "mean": 0.8169,
+        "lo": 0.6119,
+        "hi": 0.9639,
+        "n": 10
+      },
+      "chord_sevenths_inv": {
+        "mean": 0.798,
+        "lo": 0.5929,
+        "hi": 0.95,
+        "n": 10
+      },
+      "chord_segmentation": {
+        "mean": 0.907,
+        "lo": 0.8299,
+        "hi": 0.971,
+        "n": 10
+      },
+      "key_weighted": {
+        "mean": 0.88,
+        "lo": 0.71,
+        "hi": 1.0,
+        "n": 10
+      },
+      "key_exact": {
+        "mean": 0.8,
+        "lo": 0.5,
+        "hi": 1.0,
+        "n": 10
+      },
+      "beat_f": {
+        "mean": 0.928,
+        "lo": 0.8349,
+        "hi": 0.9956,
+        "n": 10
+      },
+      "downbeat_f": {
+        "mean": 0.7,
+        "lo": 0.4,
+        "hi": 1.0,
+        "n": 10
+      },
+      "melody_onset_f1": {
+        "mean": 0.0043,
+        "lo": 0.0,
+        "hi": 0.0128,
+        "n": 10
+      },
+      "melody_onset_offset_f1": {
+        "mean": 0.0043,
+        "lo": 0.0,
+        "hi": 0.0128,
+        "n": 10
+      }
+    },
+    "genre=classical": {
+      "chord_root": {
+        "mean": 0.9519,
+        "lo": 0.9459,
+        "hi": 0.958,
+        "n": 2
+      },
+      "chord_majmin": {
+        "mean": 0.9519,
+        "lo": 0.9459,
+        "hi": 0.958,
+        "n": 2
+      },
+      "chord_majmin_inv": {
+        "mean": 0.9519,
+        "lo": 0.9459,
+        "hi": 0.958,
+        "n": 2
+      },
+      "chord_sevenths": {
+        "mean": 0.9519,
+        "lo": 0.9459,
+        "hi": 0.958,
+        "n": 2
+      },
+      "chord_sevenths_inv": {
+        "mean": 0.9519,
+        "lo": 0.9459,
+        "hi": 0.958,
+        "n": 2
+      },
+      "chord_segmentation": {
+        "mean": 0.9519,
+        "lo": 0.9459,
+        "hi": 0.958,
+        "n": 2
+      },
+      "key_weighted": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 2
+      },
+      "key_exact": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 2
+      },
+      "beat_f": {
+        "mean": 0.9889,
+        "lo": 0.9778,
+        "hi": 1.0,
+        "n": 2
+      },
+      "downbeat_f": {
+        "mean": 0.5,
+        "lo": 0.0,
+        "hi": 1.0,
+        "n": 2
+      },
+      "melody_onset_f1": {
+        "mean": 0.0213,
+        "lo": 0.0,
+        "hi": 0.0426,
+        "n": 2
+      },
+      "melody_onset_offset_f1": {
+        "mean": 0.0213,
+        "lo": 0.0,
+        "hi": 0.0426,
+        "n": 2
+      }
+    },
+    "genre=ballad": {
+      "chord_root": {
+        "mean": 0.9875,
+        "lo": 0.9875,
+        "hi": 0.9875,
+        "n": 1
+      },
+      "chord_majmin": {
+        "mean": 0.9875,
+        "lo": 0.9875,
+        "hi": 0.9875,
+        "n": 1
+      },
+      "chord_majmin_inv": {
+        "mean": 0.8625,
+        "lo": 0.8625,
+        "hi": 0.8625,
+        "n": 1
+      },
+      "chord_sevenths": {
+        "mean": 0.9875,
+        "lo": 0.9875,
+        "hi": 0.9875,
+        "n": 1
+      },
+      "chord_sevenths_inv": {
+        "mean": 0.8625,
+        "lo": 0.8625,
+        "hi": 0.8625,
+        "n": 1
+      },
+      "chord_segmentation": {
+        "mean": 0.8636,
+        "lo": 0.8636,
+        "hi": 0.8636,
+        "n": 1
+      },
+      "key_weighted": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 1
+      },
+      "key_exact": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 1
+      },
+      "beat_f": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 1
+      },
+      "downbeat_f": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 1
+      },
+      "melody_onset_f1": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n": 1
+      },
+      "melody_onset_offset_f1": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n": 1
+      }
+    },
+    "genre=rock": {
+      "chord_root": {
+        "mean": 0.6104,
+        "lo": 0.6104,
+        "hi": 0.6104,
+        "n": 1
+      },
+      "chord_majmin": {
+        "mean": 0.6104,
+        "lo": 0.6104,
+        "hi": 0.6104,
+        "n": 1
+      },
+      "chord_majmin_inv": {
+        "mean": 0.5467,
+        "lo": 0.5467,
+        "hi": 0.5467,
+        "n": 1
+      },
+      "chord_sevenths": {
+        "mean": 0.6104,
+        "lo": 0.6104,
+        "hi": 0.6104,
+        "n": 1
+      },
+      "chord_sevenths_inv": {
+        "mean": 0.5467,
+        "lo": 0.5467,
+        "hi": 0.5467,
+        "n": 1
+      },
+      "chord_segmentation": {
+        "mean": 0.6492,
+        "lo": 0.6492,
+        "hi": 0.6492,
+        "n": 1
+      },
+      "key_weighted": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 1
+      },
+      "key_exact": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 1
+      },
+      "beat_f": {
+        "mean": 0.6792,
+        "lo": 0.6792,
+        "hi": 0.6792,
+        "n": 1
+      },
+      "downbeat_f": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n": 1
+      },
+      "melody_onset_f1": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n": 1
+      },
+      "melody_onset_offset_f1": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n": 1
+      }
+    },
+    "genre=jazz": {
+      "chord_root": {
+        "mean": 0.9866,
+        "lo": 0.9866,
+        "hi": 0.9866,
+        "n": 1
+      },
+      "chord_majmin": {
+        "mean": 0.9866,
+        "lo": 0.9866,
+        "hi": 0.9866,
+        "n": 1
+      },
+      "chord_majmin_inv": {
+        "mean": 0.9866,
+        "lo": 0.9866,
+        "hi": 0.9866,
+        "n": 1
+      },
+      "chord_sevenths": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n": 1
+      },
+      "chord_sevenths_inv": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n": 1
+      },
+      "chord_segmentation": {
+        "mean": 0.9866,
+        "lo": 0.9866,
+        "hi": 0.9866,
+        "n": 1
+      },
+      "key_weighted": {
+        "mean": 0.5,
+        "lo": 0.5,
+        "hi": 0.5,
+        "n": 1
+      },
+      "key_exact": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n": 1
+      },
+      "beat_f": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 1
+      },
+      "downbeat_f": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 1
+      },
+      "melody_onset_f1": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n": 1
+      },
+      "melody_onset_offset_f1": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n": 1
+      }
+    },
+    "genre=pop": {
+      "chord_root": {
+        "mean": 0.9223,
+        "lo": 0.7895,
+        "hi": 0.9889,
+        "n": 4
+      },
+      "chord_majmin": {
+        "mean": 0.9223,
+        "lo": 0.7895,
+        "hi": 0.9889,
+        "n": 4
+      },
+      "chord_majmin_inv": {
+        "mean": 0.9223,
+        "lo": 0.7895,
+        "hi": 0.9889,
+        "n": 4
+      },
+      "chord_sevenths": {
+        "mean": 0.9223,
+        "lo": 0.7895,
+        "hi": 0.9889,
+        "n": 4
+      },
+      "chord_sevenths_inv": {
+        "mean": 0.9223,
+        "lo": 0.7895,
+        "hi": 0.9889,
+        "n": 4
+      },
+      "chord_segmentation": {
+        "mean": 0.9223,
+        "lo": 0.7895,
+        "hi": 0.9889,
+        "n": 4
+      },
+      "key_weighted": {
+        "mean": 0.825,
+        "lo": 0.475,
+        "hi": 1.0,
+        "n": 4
+      },
+      "key_exact": {
+        "mean": 0.75,
+        "lo": 0.25,
+        "hi": 1.0,
+        "n": 4
+      },
+      "beat_f": {
+        "mean": 0.9058,
+        "lo": 0.75,
+        "hi": 1.0,
+        "n": 4
+      },
+      "downbeat_f": {
+        "mean": 0.75,
+        "lo": 0.25,
+        "hi": 1.0,
+        "n": 4
+      },
+      "melody_onset_f1": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n": 4
+      },
+      "melody_onset_offset_f1": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n": 4
+      }
+    },
+    "genre=waltz": {
+      "chord_root": {
+        "mean": 0.9782,
+        "lo": 0.9782,
+        "hi": 0.9782,
+        "n": 1
+      },
+      "chord_majmin": {
+        "mean": 0.9782,
+        "lo": 0.9782,
+        "hi": 0.9782,
+        "n": 1
+      },
+      "chord_majmin_inv": {
+        "mean": 0.9782,
+        "lo": 0.9782,
+        "hi": 0.9782,
+        "n": 1
+      },
+      "chord_sevenths": {
+        "mean": 0.9782,
+        "lo": 0.9782,
+        "hi": 0.9782,
+        "n": 1
+      },
+      "chord_sevenths_inv": {
+        "mean": 0.9782,
+        "lo": 0.9782,
+        "hi": 0.9782,
+        "n": 1
+      },
+      "chord_segmentation": {
+        "mean": 0.9782,
+        "lo": 0.9782,
+        "hi": 0.9782,
+        "n": 1
+      },
+      "key_weighted": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 1
+      },
+      "key_exact": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 1
+      },
+      "beat_f": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 1
+      },
+      "downbeat_f": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0,
+        "n": 1
+      },
+      "melody_onset_f1": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n": 1
+      },
+      "melody_onset_offset_f1": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n": 1
+      }
+    },
+    "label_quality=gold": {
+      "chord_root": {
+        "mean": 0.9156,
+        "lo": 0.826,
+        "hi": 0.9816,
+        "n": 10
+      },
+      "chord_majmin": {
+        "mean": 0.9156,
+        "lo": 0.826,
+        "hi": 0.9816,
+        "n": 10
+      },
+      "chord_majmin_inv": {
+        "mean": 0.8967,
+        "lo": 0.8001,
+        "hi": 0.9709,
+        "n": 10
+      },
+      "chord_sevenths": {
+        "mean": 0.8169,
+        "lo": 0.6119,
+        "hi": 0.9639,
+        "n": 10
+      },
+      "chord_sevenths_inv": {
+        "mean": 0.798,
+        "lo": 0.5929,
+        "hi": 0.95,
+        "n": 10
+      },
+      "chord_segmentation": {
+        "mean": 0.907,
+        "lo": 0.8299,
+        "hi": 0.971,
+        "n": 10
+      },
+      "key_weighted": {
+        "mean": 0.88,
+        "lo": 0.71,
+        "hi": 1.0,
+        "n": 10
+      },
+      "key_exact": {
+        "mean": 0.8,
+        "lo": 0.5,
+        "hi": 1.0,
+        "n": 10
+      },
+      "beat_f": {
+        "mean": 0.928,
+        "lo": 0.8349,
+        "hi": 0.9956,
+        "n": 10
+      },
+      "downbeat_f": {
+        "mean": 0.7,
+        "lo": 0.4,
+        "hi": 1.0,
+        "n": 10
+      },
+      "melody_onset_f1": {
+        "mean": 0.0043,
+        "lo": 0.0,
+        "hi": 0.0128,
+        "n": 10
+      },
+      "melody_onset_offset_f1": {
+        "mean": 0.0043,
+        "lo": 0.0,
+        "hi": 0.0128,
+        "n": 10
+      }
+    }
+  }
+}

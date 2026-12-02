@@ -1,0 +1,19 @@
+# Pipeline config for the CI eval gate: CPU-only, core dependencies only (no torch/madmom),
+# so GitHub's runners can execute it in minutes. The baseline must be produced with this file.
+device = "cpu"
+
+[separate]
+backend = "passthrough"
+
+[rhythm]
+backend = "librosa"
+
+[chords]
+backend = "template_hmm"
+vocabulary = "majmin"
+
+[melody]
+backend = "pyin"
+
+[score]
+pdf = false

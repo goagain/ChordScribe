@@ -1,0 +1,61 @@
+# OpenTelemetry Collector for ChordScribe — shared by deploy/nas and deploy/dev (ADR-045).
+#
+# The app exports every span; this collector decides per trace (tail sampling) and keeps it
+# if ANY policy matches: an error, a slow job, a degraded LLM call, or a random share.
+# TRACE_SAMPLE_PERCENT: 10 on the NAS, 100 in dev. TRACE_DECISION_WAIT: 300s / 10s.
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318      # the app uses OTLP/HTTP (no grpcio dependency)
+      grpc:
+        endpoint: 0.0.0.0:4317
+
+processors:
+  memory_limiter:
+    check_interval: 5s
+    limit_mib: 512
+  tail_sampling:
+    # Must exceed the longest job: a trace's root span (chordscribe.job) arrives last.
+    # A 90 s clip with Demucs on the NAS CPU fallback takes ~2-3 min -> 300s on the NAS;
+    # 10s in dev so traces show up quickly.
+    decision_wait: ${env:TRACE_DECISION_WAIT}
+    num_traces: 20000
+    expected_new_traces_per_sec: 10
+    policies:
+      - name: keep-errors
+        type: status_code
+        status_code:
+          status_codes: [ERROR]
+      - name: keep-slow-jobs
+        type: latency
+        latency:
+          threshold_ms: 120000
+      - name: keep-degraded-llm-calls       # retries, fallbacks, escalation (ADR-042)
+        type: boolean_attribute
+        boolean_attribute:
+          key: chordscribe.llm.degraded
+          value: true
+      - name: sample-the-rest
+        type: probabilistic
+        probabilistic:
+          sampling_percentage: ${env:TRACE_SAMPLE_PERCENT}
+  batch: {}
+
+exporters:
+  otlp/jaeger:
+    endpoint: jaeger:4317
+    tls:
+      insecure: true
+
+extensions:
+  health_check:
+    endpoint: 0.0.0.0:13133
+
+service:
+  extensions: [health_check]
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, tail_sampling, batch]
+      exporters: [otlp/jaeger]

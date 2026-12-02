@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "chordscribe-api",
+      "runtimeExecutable": "uv",
+      "runtimeArgs": ["run", "uvicorn", "chordscribe.api.app:app", "--port", "8000"],
+      "port": 8000
+    }
+  ]
+}

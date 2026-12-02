@@ -1,0 +1,17 @@
+# Light pipeline for torch-free containers (the default `cpu` image, Hugging Face Spaces).
+# Chords/key already use the full mix (ADR-040); without Demucs the melody is tracked on the
+# mix with pYIN, which is weaker on dense arrangements but needs no model weights.
+# The NAS stack clears CHORDSCRIBE_CONFIG and gets the full defaults (Demucs on the GPU worker).
+device = "cpu"
+
+[separate]
+backend = "passthrough"
+
+[rhythm]
+backend = "librosa"
+
+[melody]
+backend = "pyin"
+
+[score]
+pdf = false   # no MuseScore in the image; MusicXML/MIDI are still produced

@@ -1,0 +1,138 @@
+# ChordScribe — NAS stack (AMD 8845HS, CPU only). See docs/DECISIONS.md ADR-013..016.
+#
+#   cp .env.example .env   # fill in NAS_LAN_IP, REDIS_PASSWORD, CHORDSCRIBE_DATA_DIR
+#   docker compose up -d                       # infrastructure only (works today)
+#   docker compose --profile app up -d         # + API and CPU workers (from Phase 6)
+#   docker compose --profile minio up -d       # optional object store (ADR-014 alternative)
+name: chordscribe-nas
+
+x-app-env: &app-env
+  REDIS_URL: redis://chordscribe:${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}@redis:6379/0
+  CHORDSCRIBE_QUEUE: rq                  # jobs go through Redis; GPU stages via the `gpu` queue
+  CHORDSCRIBE_CONFIG: ""                 # full defaults (Demucs), not the image's light.toml
+  CHORDSCRIBE_STORAGE_ROOT: /data
+  CHORDSCRIBE_CACHE_DIR: /data/cache
+  CHORDSCRIBE_EVAL_HISTORY: /data/evals/history.sqlite
+  CHORDSCRIBE_DEVICE: cpu
+  CHORDSCRIBE_GPU_PICKUP_TIMEOUT_S: ${GPU_PICKUP_TIMEOUT_S:-20}
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318   # OTLP/HTTP (ADR-041)
+  CHORDSCRIBE_TRACING: otlp
+  OTEL_SERVICE_NAME: chordscribe
+  HF_HUB_OFFLINE: ${HF_HUB_OFFLINE:-0}   # 1 once model-cache is warm (ADR-006)
+
+services:
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    # Published on the LAN interface only, never 0.0.0.0 (ADR-016). The GPU desktop connects here.
+    ports:
+      - "${NAS_LAN_IP:?set NAS_LAN_IP in .env}:6379:6379"
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}
+    # ACLs: default user disabled; the app user is limited to RQ/app keys and non-dangerous
+    # commands, plus the few CLIENT/INFO subcommands RQ and redis-py need.
+    # ($$ escapes compose interpolation so the container shell expands the variable.)
+    command:
+      - sh
+      - -c
+      - >
+        exec redis-server
+        --appendonly yes
+        --protected-mode yes
+        --user default off
+        --user chordscribe on ">$${REDIS_PASSWORD}"
+        "~rq:*" "~chordscribe:*" "&rq:*" "&chordscribe:*"
+        "+@all" "-@dangerous"
+        "+info" "+client|setname" "+client|getname" "+client|setinfo" "+client|id" "+client|list"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli --user chordscribe --pass \"$$REDIS_PASSWORD\" --no-auth-warning ping | grep PONG"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  jaeger:
+    image: jaegertracing/all-in-one:1.62.0
+    restart: unless-stopped
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    ports:
+      - "${NAS_LAN_IP}:16686:16686"   # Jaeger UI, LAN only
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.111.0
+    restart: unless-stopped
+    command: ["--config=/etc/otelcol/config.yaml"]
+    environment:
+      TRACE_SAMPLE_PERCENT: ${TRACE_SAMPLE_PERCENT:-10}    # tail sampling (ADR-045)
+      TRACE_DECISION_WAIT: ${TRACE_DECISION_WAIT:-300s}
+    volumes:
+      - ../otel/collector.yaml:/etc/otelcol/config.yaml:ro
+    ports:
+      - "${NAS_LAN_IP}:4318:4318"     # OTLP/HTTP; the GPU worker exports here too
+    depends_on: [jaeger]
+
+  minio:
+    profiles: ["minio"]
+    image: minio/minio:RELEASE.2024-10-13T13-34-11Z
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-chordscribe}
+      # Not `:?` — compose interpolates inactive profiles too; MinIO itself refuses an empty password.
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-}
+    ports:
+      - "${NAS_LAN_IP}:9000:9000"
+      - "${NAS_LAN_IP}:9001:9001"
+    volumes:
+      - minio-data:/data
+
+  # ---- Application services (FastAPI + RQ, Phase 6). Images run as uid 1000: the data dir
+  # must be writable by it (`sudo chown -R 1000:1000 $CHORDSCRIBE_DATA_DIR`). ----
+  api:
+    profiles: ["app"]
+    build: { context: ../.., dockerfile: Dockerfile, target: cpu }
+    restart: unless-stopped
+    command: ["uvicorn", "chordscribe.api.app:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment: *app-env
+    ports:
+      - "${NAS_LAN_IP}:8000:8000"
+    volumes:
+      - ${CHORDSCRIBE_DATA_DIR:?set CHORDSCRIBE_DATA_DIR in .env}:/data
+    depends_on:
+      redis: { condition: service_healthy }
+
+  # Orchestrates jobs and runs CPU stages (extract, rhythm, key, chords, quantize, score).
+  worker:
+    profiles: ["app"]
+    build: { context: ../.., dockerfile: Dockerfile, target: cpu }
+    restart: unless-stopped
+    command: ["python", "-m", "chordscribe.api.worker", "--queues", "default"]
+    environment: *app-env
+    volumes:
+      - ${CHORDSCRIBE_DATA_DIR}:/data
+    healthcheck: { disable: true }     # no HTTP in a worker
+    depends_on:
+      redis: { condition: service_healthy }
+    deploy:
+      replicas: 2
+
+  # Runs GPU-preferring stages on CPU when no GPU worker picked them up in time (ADR-015).
+  worker-cpu-fallback:
+    profiles: ["app"]
+    build: { context: ../.., dockerfile: Dockerfile, target: cpu-models }
+    restart: unless-stopped
+    command: ["python", "-m", "chordscribe.api.worker", "--queues", "cpu_fallback"]
+    environment: *app-env
+    volumes:
+      - ${CHORDSCRIBE_DATA_DIR}:/data
+      - model-cache:/models        # Demucs/torch hub weights (XDG_CACHE_HOME), downloaded once
+    healthcheck: { disable: true }
+    depends_on:
+      redis: { condition: service_healthy }
+
+volumes:
+  redis-data:
+  minio-data:
+  model-cache:

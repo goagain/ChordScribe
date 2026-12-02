@@ -1,0 +1,53 @@
+# --- Copyright: never commit audio or video (see README / ADR) ---
+data/audio/
+*.wav
+*.mp3
+*.mp4
+*.m4a
+*.aac
+*.flac
+*.ogg
+*.opus
+*.webm
+*.mkv
+*.mov
+*.avi
+*.aiff
+*.aif
+*.wma
+
+# Pipeline outputs and caches
+.cache/
+out/
+*.npy
+
+# Secrets
+.env
+deploy/**/.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Node (Phase 6 dashboard)
+node_modules/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Copyright (ADR-023): scores and melody transcriptions of copyrighted songs stay local
+data/scores/
+*.local.*
+
+# Eval run history (ADR-028): local only; the baseline JSON next to it is committed
+data/evals/history.sqlite
