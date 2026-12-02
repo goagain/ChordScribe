@@ -12,7 +12,11 @@ traced end to end with OpenTelemetry (GenAI conventions, tail sampling) across A
 remote GPU worker. A **React/TypeScript dashboard** lets you compare eval runs, drill into
 items on a chord timeline with audio, and accept or reject the agent's corrections.
 
-> Demo: _GIF placeholder — `docs/demo.gif` (upload → chords timeline → downloads)_
+![Demo: upload a clip, play along the chord timeline, compare two eval runs, inspect a failing item](docs/demo.gif)
+
+*Upload → chords and downloads → compare two eval runs → drill into a weak item (red bars are
+errors against the reference). The clips are synthetic, and the pipeline's stage cache was
+already warm, so the job finishes faster than a first run would.*
 
 ## Architecture
 
