@@ -64,7 +64,7 @@ flowchart LR
   item-level macro means with 95% bootstrap CIs. The gate uses paired deltas
   (`data/evals/gate.toml`).
 
-Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · 50 design decisions:
+Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · 51 design decisions:
 [docs/DECISIONS.md](docs/DECISIONS.md) · findings: [docs/EVAL_FINDINGS.md](docs/EVAL_FINDINGS.md) ·
 tracing: [docs/OBSERVABILITY.md](docs/OBSERVABILITY.md) · deployment: [deploy/README.md](deploy/README.md).
 
@@ -110,16 +110,29 @@ each change comes from.
 
 ## Run it
 
-**Docker (one container: API + dashboard + light pipeline):**
+**Docker Compose** (one container: API, dashboard and the light CPU pipeline; linux/amd64):
 
 ```powershell
-docker build -t chordscribe:cpu .
+curl.exe -fsSLO https://raw.githubusercontent.com/goagain/ChordScribe/main/docker-compose.yml
 ```
 ```powershell
-docker run --rm -p 8000:8000 chordscribe:cpu
+docker compose up -d
 ```
 
-Then open http://localhost:8000 and upload a clip on **Transcribe**.
+Open http://localhost:8000 and upload a clip on **Transcribe**. Results are kept in a Docker
+volume. The port is bound to localhost because the API has no login; set `BIND_ADDR` to a LAN
+address to share it at home. From a checkout, `docker compose up -d --build` builds the image
+locally. To fill the **Eval runs** page, run the portable suite inside the container:
+
+```powershell
+docker compose exec app chordscribe eval --portable --config data/evals/ci.toml --history /data/evals/history.sqlite --out /data/evals/out
+```
+
+**Plain Docker:**
+
+```powershell
+docker run --rm -p 127.0.0.1:8000:8000 ghcr.io/goagain/chordscribe:latest
+```
 
 **Local development:**
 

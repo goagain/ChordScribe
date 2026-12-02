@@ -66,3 +66,31 @@ jobs:
           npm run lint
           npm run build
           npm test
+
+  # Only a commit that passed the tests and the eval gate becomes a published image (ADR-051).
+  publish-image:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [test-and-gate, dashboard]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/goagain/chordscribe
+      CHORDSCRIBE_TAG: sha-${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: docker compose build
+      - name: Smoke test the image (upload -> poll -> download)
+        run: |
+          docker compose up -d --no-build
+          bash deploy/smoke.sh || { docker compose logs; exit 1; }
+          docker compose down -v
+      - name: Push
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker tag "$IMAGE:$CHORDSCRIBE_TAG" "$IMAGE:latest"
+          docker push "$IMAGE:$CHORDSCRIBE_TAG"
+          docker push "$IMAGE:latest"

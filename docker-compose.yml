@@ -1,0 +1,25 @@
+# ChordScribe in one container: API + dashboard + light CPU pipeline (ADR-051).
+#
+#   docker compose up -d            # pulls the published image -> http://localhost:8000
+#   docker compose up -d --build    # or build it from this checkout
+#
+# Full home-lab setup (NAS + remote GPU worker): deploy/README.md.
+name: chordscribe
+
+services:
+  app:
+    image: ghcr.io/goagain/chordscribe:${CHORDSCRIBE_TAG:-latest}
+    build: .
+    restart: unless-stopped
+    ports:
+      # Localhost only: the API has no login. Set BIND_ADDR to a LAN IP to share it at home.
+      - "${BIND_ADDR:-127.0.0.1}:${PORT:-8000}:8000"
+    environment:
+      CHORDSCRIBE_MAX_DURATION_S: ${CHORDSCRIBE_MAX_DURATION_S:-90}
+      CHORDSCRIBE_LLM_PROVIDER: ${CHORDSCRIBE_LLM_PROVIDER:-heuristic}   # or: anthropic
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}                          # only for anthropic
+    volumes:
+      - data:/data      # uploads, results, stage cache, eval history
+
+volumes:
+  data:

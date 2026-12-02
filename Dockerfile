@@ -34,6 +34,7 @@ RUN uv sync --frozen --no-dev --no-install-project
 
 # ---- runtime: project code + annotations (never audio) + dashboard --------------------------
 FROM base AS runtime
+LABEL org.opencontainers.image.source=https://github.com/goagain/ChordScribe \n      org.opencontainers.image.licenses=MIT
 COPY chordscribe ./chordscribe
 COPY data/annotations ./data/annotations
 COPY data/evals/baseline.json data/evals/gate.toml data/evals/ci.toml data/evals/agent_heuristic.toml ./data/evals/

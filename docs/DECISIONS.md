@@ -972,3 +972,16 @@ version pinned in the Dockerfile); the alternative — a second lockfile — is 
 * **Cloud GPU:** the `gpu` image on any container GPU host (a GPU Space, Runpod, Modal…) as
   the `gpu` queue worker against a reachable Redis — the same topology with the desktop
   replaced; or a single-container GPU Space in `inline` mode for a self-contained demo.
+
+## ADR-051 — Published image and a one-command compose file
+
+**Choice.** The root `docker-compose.yml` runs the `cpu` image as a single service. CI publishes
+that image to `ghcr.io/goagain/chordscribe` (`latest` and `sha-<commit>`), in a job that
+`needs` the tests, the eval gate and the dashboard checks, and that first runs
+`deploy/smoke.sh` (upload → poll → download) against the exact image it pushes. So a commit
+that regresses the evals never becomes an image.
+**Why GHCR.** The workflow's own `GITHUB_TOKEN` can push; there is no extra account or secret.
+**Safe defaults.** The port binds to 127.0.0.1 because the API has no authentication.
+**Trade-offs.** Only `cpu`, only linux/amd64. `gpu` is 16 GB and is built on the machine that
+uses it, as is `cpu-models` (`deploy/`). Every push to `main` moves `latest`; pin a `sha-` tag
+(`CHORDSCRIBE_TAG`) for a stable deployment.
