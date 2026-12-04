@@ -985,3 +985,14 @@ that regresses the evals never becomes an image.
 **Trade-offs.** Only `cpu`, only linux/amd64. `gpu` is 16 GB and is built on the machine that
 uses it, as is `cpu-models` (`deploy/`). Every push to `main` moves `latest`; pin a `sha-` tag
 (`CHORDSCRIBE_TAG`) for a stable deployment.
+
+## ADR-052 — The default compose file only pulls; building is opt-in
+
+**Problem.** The first Portainer deployment on the NAS crashed with `PermissionError:
+/app/chordscribe/__init__.py`. The compose file had both `image:` and `build:`, so Portainer built
+its own image from its git checkout. Those files were readable by root only, `COPY` kept the
+modes, and the app runs as uid 1000. The published image was fine.
+**Choice.** `docker-compose.yml` has no `build:`; `docker-compose.build.yml` adds it for local
+builds and CI. The Dockerfile also runs `chmod -R a+rX /app`, so an image no longer depends on
+the umask of whoever checked out the code.
+**Trade-offs.** Local builds need two `-f` flags. The `chmod` adds one small layer.

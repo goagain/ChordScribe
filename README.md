@@ -121,8 +121,8 @@ docker compose up -d
 
 Open http://localhost:8000 and upload a clip on **Transcribe**. Results are kept in a Docker
 volume. The port is bound to localhost because the API has no login; set `BIND_ADDR` to a LAN
-address to share it at home. From a checkout, `docker compose up -d --build` builds the image
-locally. To fill the **Eval runs** page, run the portable suite inside the container:
+address to share it at home. To build the image from a checkout instead, use
+`docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build`. To fill the **Eval runs** page, run the portable suite inside the container:
 
 ```powershell
 docker compose exec app chordscribe eval --portable --config data/evals/ci.toml --history /data/evals/history.sqlite --out /data/evals/out

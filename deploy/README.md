@@ -26,7 +26,13 @@ A job's path: `api` writes the upload and `job.json` to `/data` and enqueues `ru
 `CHORDSCRIBE_GPU_PICKUP_TIMEOUT_S` for a GPU worker to start it, else re-enqueues it on
 `cpu_fallback` (ADR-015/047) → then runs the pipeline, getting cache hits for the warmed stages.
 
-## One-time setup
+## Light version with Portainer (one container, no GPU)
+**Stacks → Add stack → Repository**: URL `https://github.com/goagain/ChordScribe`, reference
+`refs/heads/main`, compose path `docker-compose.yml`, environment variable
+`BIND_ADDR=<NAS_LAN_IP>` (the default is localhost only). It pulls the published image. To
+update, use **Pull and redeploy** with image re-pull enabled. The API has no login: LAN only.
+
+## One-time setup (full version)
 1. On the NAS, create a share `chordscribe` backed by `CHORDSCRIBE_DATA_DIR`, with a dedicated
    SMB user that has read/write on that share only.
 2. NAS firewall: allow TCP 6379 (Redis), 445 (SMB) and 4318 (OTLP/HTTP) **only from the desktop's

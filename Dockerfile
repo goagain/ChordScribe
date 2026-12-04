@@ -42,6 +42,8 @@ COPY data/evals/baseline.json data/evals/gate.toml data/evals/ci.toml data/evals
 COPY deploy/config ./deploy/config
 RUN uv sync --frozen --no-dev
 COPY --from=dashboard /dashboard/dist ./dashboard/dist
+# COPY keeps the checkout's file modes; a 0600 checkout (Portainer) is unreadable to uid 1000.
+RUN chmod -R a+rX /app
 ENV CHORDSCRIBE_STORAGE_ROOT=/data \
     CHORDSCRIBE_CACHE_DIR=/data/cache \
     CHORDSCRIBE_EVAL_HISTORY=/data/evals/history.sqlite \

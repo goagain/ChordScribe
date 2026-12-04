@@ -1,7 +1,9 @@
 # ChordScribe in one container: API + dashboard + light CPU pipeline (ADR-051).
 #
 #   docker compose up -d            # pulls the published image -> http://localhost:8000
-#   docker compose up -d --build    # or build it from this checkout
+#
+# No `build:` here on purpose: some tools (Portainer) build whenever they see one, and would then
+# run an image that CI never tested. To build from a checkout, add docker-compose.build.yml.
 #
 # Full home-lab setup (NAS + remote GPU worker): deploy/README.md.
 name: chordscribe
@@ -9,7 +11,6 @@ name: chordscribe
 services:
   app:
     image: ghcr.io/goagain/chordscribe:${CHORDSCRIBE_TAG:-latest}
-    build: .
     restart: unless-stopped
     ports:
       # Localhost only: the API has no login. Set BIND_ADDR to a LAN IP to share it at home.

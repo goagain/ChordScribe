@@ -1,0 +1,5 @@
+# Build the image from this checkout instead of pulling it (also used by CI):
+#   docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
+services:
+  app:
+    build: .
